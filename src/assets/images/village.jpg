@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+  <defs>
+    <linearGradient id="villageBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#16213e;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#villageBg)"/>
+  <text x="400" y="180" text-anchor="middle" fill="#d4af37" font-size="32" font-weight="bold" font-family="serif">The Cursed Village</text>
+  <text x="400" y="220" text-anchor="middle" fill="#eaeaea" font-size="18" font-family="serif">Smoke rises from empty streets</text>
+</svg>
+
