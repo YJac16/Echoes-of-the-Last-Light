@@ -108,6 +108,8 @@ function preventPullToRefresh() {
     'touchmove',
     (e) => {
       if (e.touches.length !== 1) return;
+      // Never block gestures that start on controls
+      if (e.target.closest('button, a, input, textarea, select')) return;
 
       const scrollRoot = document.querySelector('.game-container');
       if (!scrollRoot) return;
