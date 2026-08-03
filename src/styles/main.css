@@ -3,6 +3,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :root {
@@ -17,6 +18,17 @@
   --border-color: #333;
   --shadow-dark: rgba(0, 0, 0, 0.8);
   --shadow-light: rgba(0, 0, 0, 0.3);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --app-height: 100dvh;
+}
+
+html {
+  height: var(--app-height);
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 body {
@@ -24,14 +36,24 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
-  min-height: 100vh;
+  min-height: var(--app-height);
+  height: var(--app-height);
   overflow-x: hidden;
   overflow-y: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  padding:
+    var(--safe-top)
+    var(--safe-right)
+    var(--safe-bottom)
+    var(--safe-left);
 }
 
 #app {
-  min-height: 100vh;
-  max-height: 100vh;
+  min-height: 100%;
+  height: 100%;
+  max-height: var(--app-height);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -45,6 +67,8 @@ body {
   border-bottom: 2px solid var(--accent-gold);
   box-shadow: 0 2px 10px var(--shadow-dark);
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 }
 
 .game-header h1 {
@@ -53,6 +77,37 @@ body {
   color: var(--accent-gold);
   text-shadow: 2px 2px 4px var(--shadow-dark);
   letter-spacing: 0.05em;
+}
+
+.resume-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: opacity 0.35s ease;
+}
+
+.resume-hint--fade {
+  opacity: 0;
+}
+
+.hint-restart {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--accent-gold);
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 32px;
+}
+
+.hint-restart:active {
+  background: rgba(212, 175, 55, 0.15);
 }
 
 /* Main Container */
@@ -66,16 +121,19 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .game-content {
   width: 100%;
   max-width: 600px;
   opacity: 1;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity 0.25s ease-in-out;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
+  padding-bottom: 0.5rem;
 }
 
 /* Scene Image */
@@ -92,10 +150,13 @@ body {
 .scene-image {
   width: 100%;
   height: auto;
-  max-height: 25vh;
+  max-height: 28vh;
   object-fit: cover;
   display: block;
   background: var(--bg-secondary);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .ending-image {
@@ -108,21 +169,19 @@ body {
   padding: 0.75rem;
   border-radius: 6px;
   margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   color: var(--text-primary);
   border-left: 3px solid var(--accent-gold);
   box-shadow: 0 2px 8px var(--shadow-light);
   flex-shrink: 0;
-  overflow-y: auto;
-  max-height: 20vh;
 }
 
 /* Choices Container */
 .choices-container {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin-bottom: 0.5rem;
   flex-shrink: 0;
 }
@@ -131,18 +190,21 @@ body {
   background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
   color: var(--text-primary);
   border: 2px solid var(--border-color);
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  font-size: 0.9375rem;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-height: 44px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  min-height: 48px;
   text-align: left;
   font-family: inherit;
   box-shadow: 0 2px 5px var(--shadow-light);
   position: relative;
   overflow: hidden;
   line-height: 1.4;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .choice-button::before {
@@ -154,24 +216,30 @@ body {
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
   transition: left 0.5s;
+  pointer-events: none;
 }
 
-.choice-button:active::before {
+.choice-button:active::before,
+.choice-button--pressed::before {
   left: 100%;
 }
 
-.choice-button:hover,
-.choice-button:focus {
-  border-color: var(--accent-gold);
-  background: linear-gradient(135deg, var(--bg-tertiary) 0%, #1f1f3e 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px var(--shadow-dark);
-  outline: none;
+@media (hover: hover) and (pointer: fine) {
+  .choice-button:hover,
+  .choice-button:focus {
+    border-color: var(--accent-gold);
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, #1f1f3e 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px var(--shadow-dark);
+    outline: none;
+  }
 }
 
-.choice-button:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 5px var(--shadow-light);
+.choice-button:active,
+.choice-button--pressed {
+  transform: scale(0.98);
+  border-color: var(--accent-gold);
+  box-shadow: 0 1px 3px var(--shadow-light);
 }
 
 /* Stats Container */
@@ -179,12 +247,15 @@ body {
   display: flex;
   justify-content: space-around;
   gap: 0.5rem;
-  padding: 0.5rem;
+  padding: 0.65rem 0.5rem;
   background: var(--bg-secondary);
   border-radius: 6px;
   border: 1px solid var(--border-color);
   flex-wrap: wrap;
   flex-shrink: 0;
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
 }
 
 .stat {
@@ -204,9 +275,8 @@ body {
   text-align: center;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  min-height: 100%;
+  gap: 0.35rem;
 }
 
 .ending-title {
@@ -247,13 +317,11 @@ body {
   padding: 0.75rem;
   border-radius: 6px;
   margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   color: var(--text-primary);
   border-left: 3px solid var(--border-color);
   text-align: left;
-  overflow-y: auto;
-  max-height: 25vh;
 }
 
 .ending-stats {
@@ -271,39 +339,65 @@ body {
   background: linear-gradient(135deg, var(--accent-gold) 0%, #b8941f 100%);
   color: var(--bg-primary);
   border: none;
-  padding: 0.75rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 700;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-height: 44px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-height: 48px;
   box-shadow: 0 4px 10px var(--shadow-dark);
   font-family: inherit;
   width: 100%;
   max-width: 300px;
+  margin: 0 auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.restart-button:hover,
-.restart-button:focus {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px var(--shadow-dark);
-  outline: none;
+@media (hover: hover) and (pointer: fine) {
+  .restart-button:hover,
+  .restart-button:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px var(--shadow-dark);
+    outline: none;
+  }
 }
 
 .restart-button:active {
-  transform: translateY(0);
+  transform: scale(0.98);
   box-shadow: 0 2px 5px var(--shadow-light);
+}
+
+/* Short phones — keep choices reachable */
+@media (max-height: 700px) {
+  .scene-image {
+    max-height: 22vh;
+  }
+
+  .story-text {
+    font-size: 0.875rem;
+    padding: 0.65rem;
+  }
+
+  .choice-button {
+    padding: 0.7rem 0.85rem;
+    font-size: 0.875rem;
+  }
 }
 
 /* Tablet and Desktop Styles */
 @media (min-width: 768px) {
   body {
     overflow-y: auto;
+    height: auto;
+    min-height: 100vh;
   }
 
   #app {
     max-height: none;
+    height: auto;
     overflow: visible;
   }
 
@@ -331,7 +425,6 @@ body {
     font-size: 1.1rem;
     padding: 2rem;
     margin-bottom: 1.5rem;
-    max-height: none;
     line-height: 1.8;
   }
 
@@ -350,6 +443,7 @@ body {
     padding: 1rem;
     gap: 1rem;
     margin-bottom: 1.5rem;
+    position: static;
   }
 
   .stat {
@@ -370,7 +464,6 @@ body {
     font-size: 1.1rem;
     padding: 2rem;
     margin-bottom: 1.5rem;
-    max-height: none;
     line-height: 1.8;
   }
 
@@ -411,8 +504,8 @@ body {
 
 /* Focus styles for keyboard navigation */
 .choice-button:focus-visible,
-.restart-button:focus-visible {
+.restart-button:focus-visible,
+.hint-restart:focus-visible {
   outline: 3px solid var(--accent-gold);
   outline-offset: 2px;
 }
-

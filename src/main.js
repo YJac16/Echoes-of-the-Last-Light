@@ -1,110 +1,184 @@
-import { 
-  gameState, 
-  loadGameState, 
-  resetGameState, 
-  makeChoice, 
-  getCurrentNode, 
-  determineEnding, 
-  isEndingNode 
+import {
+  gameState,
+  loadGameState,
+  resetGameState,
+  makeChoice,
+  getCurrentNode,
+  determineEnding,
+  isEndingNode,
+  hasSavedProgress,
+  saveGameState,
+  bindPersistenceLifecycle
 } from './game.js';
 
-// DOM elements
 const gameContent = document.getElementById('game-content');
+let choiceLocked = false;
 
-// Initialize game
 function init() {
-  // Try to load saved state
-  const hasSavedState = loadGameState();
-  
-  // Render initial scene
-  renderScene();
+  bindPersistenceLifecycle();
+  preventPullToRefresh();
+
+  // Always restore progress on refresh / pull-to-refresh — never wipe mid-run
+  if (hasSavedProgress()) {
+    loadGameState();
+    renderScene();
+    showResumeHint();
+  } else {
+    loadGameState(); // still load if anything valid remains
+    renderScene();
+  }
 }
 
-// Render the current scene
+/** Block mobile browser pull-to-refresh while keeping scroll inside the game. */
+function preventPullToRefresh() {
+  document.documentElement.style.overscrollBehavior = 'none';
+  document.body.style.overscrollBehavior = 'none';
+
+  let startY = 0;
+
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 1) startY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length !== 1) return;
+
+      const scrollRoot = document.querySelector('.game-container');
+      if (!scrollRoot) return;
+
+      const deltaY = e.touches[0].clientY - startY;
+      const atTop = scrollRoot.scrollTop <= 0;
+      const atBottom =
+        scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 1;
+
+      // Prevent overscroll bounce that triggers pull-to-refresh / reload
+      if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+}
+
+function showResumeHint() {
+  const existing = document.getElementById('resume-hint');
+  if (existing) existing.remove();
+
+  const hint = document.createElement('div');
+  hint.id = 'resume-hint';
+  hint.className = 'resume-hint';
+  hint.setAttribute('role', 'status');
+  hint.innerHTML = `
+    <span>Progress restored</span>
+    <button type="button" class="hint-restart" id="hint-restart">New game</button>
+  `;
+  document.querySelector('.game-header')?.appendChild(hint);
+
+  document.getElementById('hint-restart')?.addEventListener('click', () => {
+    if (confirm('Start a new game? Your saved progress will be lost.')) {
+      resetGameState();
+      hint.remove();
+      renderScene();
+    }
+  });
+
+  // Auto-hide the restored banner after a few seconds
+  setTimeout(() => {
+    hint.classList.add('resume-hint--fade');
+    setTimeout(() => hint.remove(), 400);
+  }, 4000);
+}
+
 function renderScene() {
+  choiceLocked = false;
   const node = getCurrentNode();
-  
-  // Check if we're at an ending
-  if (isEndingNode(gameState.currentNode) || node.id === "ending_evaluation") {
+
+  if (isEndingNode(gameState.currentNode) || node.id === 'ending_evaluation') {
     renderEnding();
     return;
   }
-  
-  // Render normal scene
+
   renderNode(node);
 }
 
-// Render a story node
 function renderNode(node) {
-  // Fade out
   gameContent.style.opacity = '0';
-  
+
   setTimeout(() => {
     gameContent.innerHTML = `
       <div class="scene-image-container">
-        <img src="${node.image}" alt="Scene" class="scene-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'400\'%3E%3Crect fill=\'%231a1a2e\' width=\'800\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'24\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
+        <img src="${node.image}" alt="Scene" class="scene-image" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'400\\'%3E%3Crect fill=\\'%231a1a2e\\' width=\\'800\\' height=\\'400\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' fill=\\'%23fff\\' font-size=\\'24\\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
       </div>
       <div class="story-text">
         ${node.text}
       </div>
       <div class="choices-container">
         ${node.choices.map((choice, index) => `
-          <button class="choice-button" data-choice-index="${index}">
+          <button type="button" class="choice-button" data-choice-index="${index}">
             ${choice.text}
           </button>
         `).join('')}
       </div>
-      <div class="stats-container">
+      <div class="stats-container" aria-live="polite">
         <div class="stat">Morality: <span class="stat-value">${gameState.morality}</span></div>
         <div class="stat">Knowledge: <span class="stat-value">${gameState.knowledge}</span></div>
         <div class="stat">Health: <span class="stat-value">${gameState.health}</span></div>
       </div>
     `;
-    
-    // Attach event listeners
+
     attachChoiceListeners(node);
-    
-    // Fade in
+
     setTimeout(() => {
       gameContent.style.opacity = '1';
     }, 50);
-  }, 300);
+  }, 200);
 }
 
-// Attach event listeners to choice buttons
 function attachChoiceListeners(node) {
   const buttons = document.querySelectorAll('.choice-button');
   buttons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      const choice = node.choices[index];
-      makeChoice(choice);
-      
-      // Small delay for button press animation
-      setTimeout(() => {
-        renderScene();
-      }, 200);
-    });
-    
-    // Touch support
-    button.addEventListener('touchend', (e) => {
+    // Prefer pointer events; click is the fallback. choiceLocked stops double-fires.
+    const onSelect = (e) => {
+      if (e.type === 'pointerup' && e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
-      button.click();
-    });
+      handleChoice(node, index, button);
+    };
+
+    button.addEventListener('pointerup', onSelect);
+    button.addEventListener('click', onSelect);
   });
 }
 
-// Render ending screen
+function handleChoice(node, index, button) {
+  if (choiceLocked) return;
+  choiceLocked = true;
+
+  button.classList.add('choice-button--pressed');
+  const choice = node.choices[index];
+  makeChoice(choice);
+
+  setTimeout(() => {
+    renderScene();
+  }, 180);
+}
+
 function renderEnding() {
   const ending = determineEnding();
-  
-  // Fade out
+  saveGameState();
+
   gameContent.style.opacity = '0';
-  
+
   setTimeout(() => {
     gameContent.innerHTML = `
       <div class="ending-container">
         <div class="scene-image-container">
-          <img src="${ending.image}" alt="Ending" class="scene-image ending-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'400\'%3E%3Crect fill=\'%231a1a2e\' width=\'800\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'24\'%3EEnding%3C/text%3E%3C/svg%3E'">
+          <img src="${ending.image}" alt="Ending" class="scene-image ending-image" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'400\\'%3E%3Crect fill=\\'%231a1a2e\\' width=\\'800\\' height=\\'400\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' fill=\\'%23fff\\' font-size=\\'24\\'%3EEnding%3C/text%3E%3C/svg%3E'">
         </div>
         <div class="ending-title ending-${ending.type}">
           ${ending.title}
@@ -117,35 +191,31 @@ function renderEnding() {
           <div class="stat">Final Knowledge: <span class="stat-value">${gameState.knowledge}</span></div>
           <div class="stat">Final Health: <span class="stat-value">${gameState.health}</span></div>
         </div>
-        <button class="restart-button" id="restart-btn">
+        <button type="button" class="restart-button" id="restart-btn">
           Begin Anew
         </button>
       </div>
     `;
-    
-    // Attach restart listener
+
     const restartBtn = document.getElementById('restart-btn');
-    restartBtn.addEventListener('click', () => {
+    const onRestart = (e) => {
+      e.preventDefault();
+      if (choiceLocked) return;
+      choiceLocked = true;
       resetGameState();
       renderScene();
-    });
-    
-    restartBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      restartBtn.click();
-    });
-    
-    // Fade in
+    };
+    restartBtn.addEventListener('pointerup', onRestart);
+    restartBtn.addEventListener('click', onRestart);
+
     setTimeout(() => {
       gameContent.style.opacity = '1';
     }, 50);
-  }, 300);
+  }, 200);
 }
 
-// Start the game when DOM is ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
   init();
 }
-
