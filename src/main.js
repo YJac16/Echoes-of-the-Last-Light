@@ -17,16 +17,38 @@ let choiceLocked = false;
 function init() {
   bindPersistenceLifecycle();
   preventPullToRefresh();
+  ensureRestartControl();
 
   // Always restore progress on refresh / pull-to-refresh — never wipe mid-run
-  if (hasSavedProgress()) {
+  const restored = hasSavedProgress() && loadGameState();
+  if (!restored) {
     loadGameState();
-    renderScene();
-    showResumeHint();
-  } else {
-    loadGameState(); // still load if anything valid remains
-    renderScene();
   }
+
+  renderScene();
+
+  if (restored) {
+    showResumeHint();
+  }
+}
+
+function ensureRestartControl() {
+  if (document.getElementById('header-restart')) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'header-restart';
+  btn.className = 'header-restart';
+  btn.textContent = 'New game';
+  btn.setAttribute('aria-label', 'Start a new game');
+  btn.addEventListener('click', () => {
+    if (confirm('Start a new game? Your saved progress will be lost.')) {
+      resetGameState();
+      document.getElementById('resume-hint')?.remove();
+      renderScene();
+    }
+  });
+  document.querySelector('.game-header')?.appendChild(btn);
 }
 
 /** Block mobile browser pull-to-refresh while keeping scroll inside the game. */
@@ -74,29 +96,17 @@ function showResumeHint() {
   hint.id = 'resume-hint';
   hint.className = 'resume-hint';
   hint.setAttribute('role', 'status');
-  hint.innerHTML = `
-    <span>Progress restored</span>
-    <button type="button" class="hint-restart" id="hint-restart">New game</button>
-  `;
+  hint.textContent = 'Progress restored';
   document.querySelector('.game-header')?.appendChild(hint);
 
-  document.getElementById('hint-restart')?.addEventListener('click', () => {
-    if (confirm('Start a new game? Your saved progress will be lost.')) {
-      resetGameState();
-      hint.remove();
-      renderScene();
-    }
-  });
-
-  // Auto-hide the restored banner after a few seconds
   setTimeout(() => {
     hint.classList.add('resume-hint--fade');
     setTimeout(() => hint.remove(), 400);
-  }, 4000);
+  }, 3500);
 }
 
 function renderScene() {
-  choiceLocked = false;
+  // Keep locked until the new scene mounts — prevents double choices during fade
   const node = getCurrentNode();
 
   if (isEndingNode(gameState.currentNode) || node.id === 'ending_evaluation') {
@@ -110,6 +120,11 @@ function renderScene() {
 function renderNode(node) {
   gameContent.style.opacity = '0';
 
+  // Disable any leftover buttons immediately so they can't fire during fade
+  gameContent.querySelectorAll('button').forEach((btn) => {
+    btn.disabled = true;
+  });
+
   setTimeout(() => {
     gameContent.innerHTML = `
       <div class="scene-image-container">
@@ -119,7 +134,7 @@ function renderNode(node) {
         ${node.text}
       </div>
       <div class="choices-container">
-        ${node.choices.map((choice, index) => `
+        ${(node.choices || []).map((choice, index) => `
           <button type="button" class="choice-button" data-choice-index="${index}">
             ${choice.text}
           </button>
@@ -133,6 +148,7 @@ function renderNode(node) {
     `;
 
     attachChoiceListeners(node);
+    choiceLocked = false;
 
     setTimeout(() => {
       gameContent.style.opacity = '1';
@@ -143,15 +159,10 @@ function renderNode(node) {
 function attachChoiceListeners(node) {
   const buttons = document.querySelectorAll('.choice-button');
   buttons.forEach((button, index) => {
-    // Prefer pointer events; click is the fallback. choiceLocked stops double-fires.
-    const onSelect = (e) => {
-      if (e.type === 'pointerup' && e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault();
+    // Single click path — works for mouse, touch, and keyboard without double-fires
+    button.addEventListener('click', () => {
       handleChoice(node, index, button);
-    };
-
-    button.addEventListener('pointerup', onSelect);
-    button.addEventListener('click', onSelect);
+    });
   });
 }
 
@@ -160,6 +171,10 @@ function handleChoice(node, index, button) {
   choiceLocked = true;
 
   button.classList.add('choice-button--pressed');
+  gameContent.querySelectorAll('.choice-button').forEach((btn) => {
+    btn.disabled = true;
+  });
+
   const choice = node.choices[index];
   makeChoice(choice);
 
@@ -173,6 +188,9 @@ function renderEnding() {
   saveGameState();
 
   gameContent.style.opacity = '0';
+  gameContent.querySelectorAll('button').forEach((btn) => {
+    btn.disabled = true;
+  });
 
   setTimeout(() => {
     gameContent.innerHTML = `
@@ -198,15 +216,14 @@ function renderEnding() {
     `;
 
     const restartBtn = document.getElementById('restart-btn');
-    const onRestart = (e) => {
-      e.preventDefault();
+    restartBtn.addEventListener('click', () => {
       if (choiceLocked) return;
       choiceLocked = true;
       resetGameState();
       renderScene();
-    };
-    restartBtn.addEventListener('pointerup', onRestart);
-    restartBtn.addEventListener('click', onRestart);
+    });
+
+    choiceLocked = false;
 
     setTimeout(() => {
       gameContent.style.opacity = '1';

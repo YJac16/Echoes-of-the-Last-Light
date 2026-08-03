@@ -22,7 +22,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+  --app-height: 100vh;
   --app-height: 100dvh;
+  --stats-height: 3.5rem;
 }
 
 html {
@@ -62,7 +64,7 @@ body {
 /* Header */
 .game-header {
   background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 2.75rem;
   text-align: center;
   border-bottom: 2px solid var(--accent-gold);
   box-shadow: 0 2px 10px var(--shadow-dark);
@@ -79,35 +81,38 @@ body {
   letter-spacing: 0.05em;
 }
 
+.header-restart {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 32px;
+  touch-action: manipulation;
+}
+
+.header-restart:active {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: rgba(212, 175, 55, 0.12);
+}
+
 .resume-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
   transition: opacity 0.35s ease;
 }
 
 .resume-hint--fade {
   opacity: 0;
-}
-
-.hint-restart {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--accent-gold);
-  font-size: 0.7rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: inherit;
-  min-height: 32px;
-}
-
-.hint-restart:active {
-  background: rgba(212, 175, 55, 0.15);
 }
 
 /* Main Container */
@@ -133,7 +138,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding-bottom: 0.5rem;
+  padding-bottom: calc(var(--stats-height) + 0.75rem);
 }
 
 /* Scene Image */
@@ -253,9 +258,7 @@ body {
   border: 1px solid var(--border-color);
   flex-wrap: wrap;
   flex-shrink: 0;
-  margin-top: auto;
-  position: sticky;
-  bottom: 0;
+  margin-top: 0.5rem;
 }
 
 .stat {
@@ -505,7 +508,7 @@ body {
 /* Focus styles for keyboard navigation */
 .choice-button:focus-visible,
 .restart-button:focus-visible,
-.hint-restart:focus-visible {
+.header-restart:focus-visible {
   outline: 3px solid var(--accent-gold);
   outline-offset: 2px;
 }

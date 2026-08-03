@@ -3,6 +3,9 @@ import { storyNodes } from './data/story.js';
 const STORAGE_KEY = 'echoesGameState';
 const SAVE_VERSION = 1;
 
+/** Ending node ids that may not exist as full story nodes. */
+const ENDING_NODE_IDS = new Set(['ending_evaluation', 'death_ending', 'ending']);
+
 // Global game state
 export const gameState = {
   morality: 0,      // -10 to +10
@@ -11,6 +14,9 @@ export const gameState = {
   flags: {},        // key decisions
   currentNode: 'start'
 };
+
+/** Only persist after a successful load or after the player has made progress. */
+let canPersist = false;
 
 function createDefaultState() {
   return {
@@ -22,13 +28,17 @@ function createDefaultState() {
   };
 }
 
+function isValidNodeId(nodeId) {
+  return Boolean(nodeId) && (Boolean(storyNodes[nodeId]) || ENDING_NODE_IDS.has(nodeId));
+}
+
 function clampState(state) {
   state.morality = Math.max(-10, Math.min(10, Number(state.morality) || 0));
   state.knowledge = Math.max(0, Math.min(10, Number(state.knowledge) || 0));
   state.health = Math.max(0, Math.min(100, Number(state.health) || 0));
   state.flags = state.flags && typeof state.flags === 'object' ? { ...state.flags } : {};
 
-  if (!state.currentNode || !storyNodes[state.currentNode]) {
+  if (!isValidNodeId(state.currentNode)) {
     state.currentNode = 'start';
   }
 
@@ -44,6 +54,16 @@ function applyState(next) {
   gameState.currentNode = clamped.currentNode;
 }
 
+function isFreshStart(state) {
+  return (
+    state.currentNode === 'start' &&
+    (!state.flags || Object.keys(state.flags).length === 0) &&
+    (state.morality || 0) === 0 &&
+    (state.knowledge || 0) === 0 &&
+    (state.health ?? 100) === 100
+  );
+}
+
 /** True when saved progress exists and is not still on a fresh start. */
 export function hasSavedProgress() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -52,15 +72,8 @@ export function hasSavedProgress() {
   try {
     const parsed = JSON.parse(saved);
     if (!parsed || typeof parsed !== 'object') return false;
-    const node = parsed.currentNode;
-    if (!node || !storyNodes[node]) return false;
-    if (node === 'start' && (!parsed.flags || Object.keys(parsed.flags).length === 0)
-      && (parsed.morality || 0) === 0
-      && (parsed.knowledge || 0) === 0
-      && (parsed.health ?? 100) === 100) {
-      return false;
-    }
-    return true;
+    if (!isValidNodeId(parsed.currentNode)) return false;
+    return !isFreshStart(parsed);
   } catch {
     return false;
   }
@@ -69,11 +82,17 @@ export function hasSavedProgress() {
 // Load game state from localStorage
 export function loadGameState() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return false;
+  if (!saved) {
+    canPersist = true;
+    return false;
+  }
 
   try {
     const parsed = JSON.parse(saved);
-    if (!parsed || typeof parsed !== 'object') return false;
+    if (!parsed || typeof parsed !== 'object') {
+      canPersist = true;
+      return false;
+    }
 
     applyState({
       morality: parsed.morality,
@@ -86,18 +105,23 @@ export function loadGameState() {
     // Death with leftover health edge case: force death ending
     if (gameState.health <= 0 && !isEndingNode(gameState.currentNode)) {
       gameState.currentNode = 'death_ending';
-      saveGameState();
     }
 
+    canPersist = true;
+    saveGameState();
     return true;
   } catch (e) {
     console.error('Failed to load game state:', e);
+    // Do NOT enable persist — avoids overwriting a good save with defaults
+    canPersist = false;
     return false;
   }
 }
 
 // Save game state to localStorage
 export function saveGameState() {
+  if (!canPersist) return;
+
   try {
     const payload = {
       v: SAVE_VERSION,
@@ -116,7 +140,9 @@ export function saveGameState() {
 
 /** Persist whenever the tab is backgrounded or unloaded (covers pull-to-refresh). */
 export function bindPersistenceLifecycle() {
-  const persist = () => saveGameState();
+  const persist = () => {
+    if (canPersist) saveGameState();
+  };
   window.addEventListener('pagehide', persist);
   window.addEventListener('beforeunload', persist);
   document.addEventListener('visibilitychange', () => {
@@ -127,6 +153,7 @@ export function bindPersistenceLifecycle() {
 // Reset game state
 export function resetGameState() {
   applyState(createDefaultState());
+  canPersist = true;
   localStorage.removeItem(STORAGE_KEY);
 }
 
@@ -156,6 +183,8 @@ function setFlag(flag) {
 
 // Handle choice selection
 export function makeChoice(choice) {
+  canPersist = true;
+
   if (choice.effects) {
     applyEffects(choice.effects);
   }
@@ -182,6 +211,15 @@ export function makeChoice(choice) {
 
 // Get current story node
 export function getCurrentNode() {
+  if (ENDING_NODE_IDS.has(gameState.currentNode) && !storyNodes[gameState.currentNode]) {
+    // Synthetic stub so render paths that expect a node don't crash
+    return {
+      id: gameState.currentNode,
+      image: '/ending_neutral.jpg',
+      text: '',
+      choices: []
+    };
+  }
   return storyNodes[gameState.currentNode] || storyNodes.start;
 }
 
@@ -248,5 +286,5 @@ export function determineEnding() {
 
 // Check if current node is an ending
 export function isEndingNode(nodeId) {
-  return nodeId === 'ending_evaluation' || nodeId === 'death_ending' || nodeId === 'ending';
+  return ENDING_NODE_IDS.has(nodeId);
 }
