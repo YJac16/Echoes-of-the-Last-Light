@@ -41,14 +41,52 @@ function ensureRestartControl() {
   btn.className = 'header-restart';
   btn.textContent = 'New game';
   btn.setAttribute('aria-label', 'Start a new game');
-  btn.addEventListener('click', () => {
-    if (confirm('Start a new game? Your saved progress will be lost.')) {
-      resetGameState();
-      document.getElementById('resume-hint')?.remove();
-      renderScene();
-    }
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    requestNewGame(btn);
   });
   document.querySelector('.game-header')?.appendChild(btn);
+}
+
+function updateHeaderStats() {
+  let bar = document.getElementById('header-stats');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'header-stats';
+    bar.className = 'header-stats';
+    bar.setAttribute('aria-live', 'polite');
+    document.querySelector('.game-header')?.appendChild(bar);
+  }
+  bar.innerHTML = `
+    <span>M <strong>${gameState.morality}</strong></span>
+    <span>K <strong>${gameState.knowledge}</strong></span>
+    <span>HP <strong>${gameState.health}</strong></span>
+  `;
+}
+
+function requestNewGame(btn) {
+  if (btn.dataset.confirming === '1') {
+    btn.dataset.confirming = '0';
+    btn.textContent = 'New game';
+    btn.classList.remove('header-restart--confirm');
+    resetGameState();
+    document.getElementById('resume-hint')?.remove();
+    choiceLocked = false;
+    renderScene();
+    return;
+  }
+
+  btn.dataset.confirming = '1';
+  btn.textContent = 'Tap again';
+  btn.classList.add('header-restart--confirm');
+
+  window.clearTimeout(requestNewGame._timer);
+  requestNewGame._timer = window.setTimeout(() => {
+    btn.dataset.confirming = '0';
+    btn.textContent = 'New game';
+    btn.classList.remove('header-restart--confirm');
+  }, 3000);
 }
 
 /** Block mobile browser pull-to-refresh while keeping scroll inside the game. */
@@ -107,6 +145,7 @@ function showResumeHint() {
 
 function renderScene() {
   // Keep locked until the new scene mounts — prevents double choices during fade
+  updateHeaderStats();
   const node = getCurrentNode();
 
   if (isEndingNode(gameState.currentNode) || node.id === 'ending_evaluation') {
