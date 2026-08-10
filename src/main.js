@@ -11,58 +11,107 @@ import {
   bindPersistenceLifecycle
 } from './game.js';
 
+const app = document.getElementById('app');
+const titleScreen = document.getElementById('title-screen');
+const gameShell = document.getElementById('game-shell');
 const gameContent = document.getElementById('game-content');
+const btnBegin = document.getElementById('btn-begin');
+const btnContinue = document.getElementById('btn-continue');
+const resumeHost = document.getElementById('resume-host');
+
 let choiceLocked = false;
+let screen = 'title'; // 'title' | 'playing'
 
 function init() {
   bindPersistenceLifecycle();
   preventPullToRefresh();
-  ensureRestartControl();
+  bindTitleActions();
+  bindRestartControl();
 
-  // Always restore progress on refresh / pull-to-refresh — never wipe mid-run
-  const restored = hasSavedProgress() && loadGameState();
-  if (!restored) {
-    loadGameState();
+  // Restore save into memory, but always land on the title screen first
+  loadGameState();
+  showTitleScreen();
+}
+
+function bindTitleActions() {
+  btnBegin?.addEventListener('click', () => {
+    // Starting fresh from title always discards in-progress save
+    resetGameState();
+    enterGame({ resumed: false });
+  });
+
+  btnContinue?.addEventListener('click', () => {
+    enterGame({ resumed: true });
+  });
+}
+
+function isFreshInMemory() {
+  return (
+    gameState.currentNode === 'start' &&
+    Object.keys(gameState.flags || {}).length === 0 &&
+    gameState.morality === 0 &&
+    gameState.knowledge === 0 &&
+    gameState.health === 100
+  );
+}
+
+function showTitleScreen() {
+  screen = 'title';
+  app?.classList.add('is-title');
+  app?.classList.remove('is-playing');
+  titleScreen.hidden = false;
+  gameShell.hidden = true;
+
+  const canContinue = hasSavedProgress() || !isFreshInMemory();
+  if (btnContinue) {
+    btnContinue.hidden = !canContinue;
   }
+  if (btnBegin) {
+    btnBegin.textContent = canContinue ? 'New Journey' : 'Begin Journey';
+  }
+
+  // Replay entrance motion
+  titleScreen.classList.remove('title-screen--ready');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      titleScreen.classList.add('title-screen--ready');
+    });
+  });
+}
+
+function enterGame({ resumed }) {
+  screen = 'playing';
+  app?.classList.remove('is-title');
+  app?.classList.add('is-playing');
+  titleScreen.hidden = true;
+  gameShell.hidden = false;
+  choiceLocked = false;
 
   renderScene();
 
-  if (restored) {
+  if (resumed) {
     showResumeHint();
   }
 }
 
-function ensureRestartControl() {
-  if (document.getElementById('header-restart')) return;
+function bindRestartControl() {
+  const btn = document.getElementById('header-restart');
+  if (!btn) return;
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.id = 'header-restart';
-  btn.className = 'header-restart';
-  btn.textContent = 'New game';
-  btn.setAttribute('aria-label', 'Start a new game');
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     requestNewGame(btn);
   });
-  document.querySelector('.game-header')?.appendChild(btn);
 }
 
-function updateHeaderStats() {
-  let bar = document.getElementById('header-stats');
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'header-stats';
-    bar.className = 'header-stats';
-    bar.setAttribute('aria-live', 'polite');
-    document.querySelector('.game-header')?.appendChild(bar);
-  }
-  bar.innerHTML = `
-    <span>M <strong>${gameState.morality}</strong></span>
-    <span>K <strong>${gameState.knowledge}</strong></span>
-    <span>HP <strong>${gameState.health}</strong></span>
-  `;
+function updateStatsBar() {
+  const morality = document.getElementById('stat-morality');
+  const knowledge = document.getElementById('stat-knowledge');
+  const health = document.getElementById('stat-health');
+  if (morality) morality.textContent = String(gameState.morality);
+  if (knowledge) knowledge.textContent = String(gameState.knowledge);
+  if (health) health.textContent = String(gameState.health);
 }
 
 function requestNewGame(btn) {
@@ -71,9 +120,9 @@ function requestNewGame(btn) {
     btn.textContent = 'New game';
     btn.classList.remove('header-restart--confirm');
     resetGameState();
-    document.getElementById('resume-hint')?.remove();
+    resumeHost.replaceChildren();
     choiceLocked = false;
-    renderScene();
+    showTitleScreen();
     return;
   }
 
@@ -108,8 +157,8 @@ function preventPullToRefresh() {
     'touchmove',
     (e) => {
       if (e.touches.length !== 1) return;
-      // Never block gestures that start on controls
       if (e.target.closest('button, a, input, textarea, select')) return;
+      if (screen !== 'playing') return;
 
       const scrollRoot = document.querySelector('.game-container');
       if (!scrollRoot) return;
@@ -119,7 +168,6 @@ function preventPullToRefresh() {
       const atBottom =
         scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 1;
 
-      // Prevent overscroll bounce that triggers pull-to-refresh / reload
       if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
         e.preventDefault();
       }
@@ -129,15 +177,14 @@ function preventPullToRefresh() {
 }
 
 function showResumeHint() {
-  const existing = document.getElementById('resume-hint');
-  if (existing) existing.remove();
+  resumeHost.replaceChildren();
 
   const hint = document.createElement('div');
   hint.id = 'resume-hint';
   hint.className = 'resume-hint';
   hint.setAttribute('role', 'status');
   hint.textContent = 'Progress restored';
-  document.querySelector('.game-header')?.appendChild(hint);
+  resumeHost.appendChild(hint);
 
   setTimeout(() => {
     hint.classList.add('resume-hint--fade');
@@ -146,8 +193,7 @@ function showResumeHint() {
 }
 
 function renderScene() {
-  // Keep locked until the new scene mounts — prevents double choices during fade
-  updateHeaderStats();
+  updateStatsBar();
   const node = getCurrentNode();
 
   if (isEndingNode(gameState.currentNode) || node.id === 'ending_evaluation') {
@@ -161,7 +207,6 @@ function renderScene() {
 function renderNode(node) {
   gameContent.style.opacity = '0';
 
-  // Disable any leftover buttons immediately so they can't fire during fade
   gameContent.querySelectorAll('button').forEach((btn) => {
     btn.disabled = true;
   });
@@ -171,20 +216,17 @@ function renderNode(node) {
       <div class="scene-image-container">
         <img src="${node.image}" alt="Scene" class="scene-image" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'400\\'%3E%3Crect fill=\\'%231a1a2e\\' width=\\'800\\' height=\\'400\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' fill=\\'%23fff\\' font-size=\\'24\\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
       </div>
-      <div class="story-text">
-        ${node.text}
-      </div>
-      <div class="choices-container">
-        ${(node.choices || []).map((choice, index) => `
-          <button type="button" class="choice-button" data-choice-index="${index}">
-            ${choice.text}
-          </button>
-        `).join('')}
-      </div>
-      <div class="stats-container" aria-live="polite">
-        <div class="stat">Morality: <span class="stat-value">${gameState.morality}</span></div>
-        <div class="stat">Knowledge: <span class="stat-value">${gameState.knowledge}</span></div>
-        <div class="stat">Health: <span class="stat-value">${gameState.health}</span></div>
+      <div class="story-panel">
+        <div class="story-text">
+          ${node.text}
+        </div>
+        <div class="choices-container">
+          ${(node.choices || []).map((choice, index) => `
+            <button type="button" class="choice-button" data-choice-index="${index}">
+              ${choice.text}
+            </button>
+          `).join('')}
+        </div>
       </div>
     `;
 
@@ -200,7 +242,6 @@ function renderNode(node) {
 function attachChoiceListeners(node) {
   const buttons = document.querySelectorAll('.choice-button');
   buttons.forEach((button, index) => {
-    // Single click path — works for mouse, touch, and keyboard without double-fires
     button.addEventListener('click', () => {
       handleChoice(node, index, button);
     });
@@ -245,13 +286,8 @@ function renderEnding() {
         <div class="ending-text">
           ${ending.text}
         </div>
-        <div class="ending-stats">
-          <div class="stat">Final Morality: <span class="stat-value">${gameState.morality}</span></div>
-          <div class="stat">Final Knowledge: <span class="stat-value">${gameState.knowledge}</span></div>
-          <div class="stat">Final Health: <span class="stat-value">${gameState.health}</span></div>
-        </div>
         <button type="button" class="restart-button" id="restart-btn">
-          Begin Anew
+          Return to Title
         </button>
       </div>
     `;
@@ -261,7 +297,7 @@ function renderEnding() {
       if (choiceLocked) return;
       choiceLocked = true;
       resetGameState();
-      renderScene();
+      showTitleScreen();
     });
 
     choiceLocked = false;
