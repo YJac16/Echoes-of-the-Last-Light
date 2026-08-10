@@ -280,12 +280,11 @@ body {
 
 .header-restart {
   position: absolute;
-  top: 50%;
+  top: 0.45rem;
   right: 0.55rem;
-  transform: translateY(-50%);
   background: rgba(10, 10, 15, 0.55);
-  border: 1px solid var(--border-muted);
-  color: var(--text-secondary);
+  border: 1px solid rgba(234, 230, 220, 0.28);
+  color: #cfc8bc;
   font-family: var(--font-display);
   font-size: 0.62rem;
   letter-spacing: 0.06em;
@@ -337,8 +336,8 @@ body {
 .game-container {
   flex: 1;
   display: flex;
-  justify-content: center;
-  align-items: stretch;
+  flex-direction: column;
+  align-items: center;
   padding: 0.65rem 0.65rem 0.5rem;
   max-width: 100%;
   min-height: 0;
@@ -356,11 +355,12 @@ body {
   transition: opacity 0.25s ease-in-out;
   display: flex;
   flex-direction: column;
+  flex: 1 0 auto;
   min-height: 100%;
   gap: 0.65rem;
 }
 
-/* Scene Image */
+/* Scene Image — grows to absorb leftover viewport space */
 .scene-image-container {
   width: 100%;
   border-radius: 2px;
@@ -368,13 +368,14 @@ body {
   box-shadow: 0 8px 28px var(--shadow-dark);
   border: 1px solid var(--border-muted);
   flex: 1 1 auto;
-  min-height: 28vh;
-  max-height: 42vh;
+  min-height: clamp(11rem, 30vh, 22rem);
   position: relative;
   background: var(--bg-secondary);
 }
 
 .scene-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -394,6 +395,7 @@ body {
   flex-direction: column;
   gap: 0.65rem;
   flex: 0 0 auto;
+  margin-top: auto;
 }
 
 /* Story Text */
@@ -419,7 +421,7 @@ body {
 .choice-button {
   background: linear-gradient(135deg, rgba(26, 36, 56, 0.95) 0%, rgba(18, 24, 38, 0.98) 100%);
   color: var(--text-primary);
-  border: 1px solid var(--border-muted);
+  border: 1px solid rgba(234, 230, 220, 0.22);
   padding: 0.95rem 1.05rem;
   font-size: 0.95rem;
   border-radius: 4px;
@@ -608,8 +610,7 @@ body {
 /* Short phones — keep choices reachable */
 @media (max-height: 700px) {
   .scene-image-container {
-    min-height: 22vh;
-    max-height: 32vh;
+    min-height: clamp(8.5rem, 22vh, 14rem);
   }
 
   .story-text,
@@ -685,8 +686,7 @@ body {
   }
 
   .scene-image-container {
-    min-height: 36vh;
-    max-height: 48vh;
+    min-height: clamp(16rem, 38vh, 28rem);
   }
 
   .story-text,
@@ -727,10 +727,6 @@ body {
 @media (min-width: 1024px) {
   .game-content {
     max-width: 720px;
-  }
-
-  .scene-image-container {
-    max-height: 52vh;
   }
 }
 
