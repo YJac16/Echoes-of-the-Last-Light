@@ -9,18 +9,66 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Echoes of the Last Light</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body>
   <div id="app">
-    <header class="game-header">
-      <h1>Echoes of the Last Light</h1>
-    </header>
-    <main class="game-container">
-      <div id="game-content" class="game-content">
-        <!-- Game content will be rendered here -->
+    <section id="title-screen" class="title-screen" aria-label="Title screen">
+      <div class="title-screen__backdrop" aria-hidden="true"></div>
+      <div class="title-screen__veil" aria-hidden="true"></div>
+      <div class="title-screen__content">
+        <p class="title-screen__eyebrow">A choice-driven tale</p>
+        <h1 class="title-screen__brand">Echoes of the Last Light</h1>
+        <p class="title-screen__tagline">
+          The balance hangs by a thread. Your choices will echo through eternity.
+        </p>
+        <div class="title-screen__actions">
+          <button type="button" class="title-btn title-btn--primary" id="btn-begin">
+            Begin Journey
+          </button>
+          <button type="button" class="title-btn title-btn--secondary" id="btn-continue" hidden>
+            Continue
+          </button>
+        </div>
       </div>
-    </main>
+    </section>
+
+    <div id="game-shell" class="game-shell" hidden>
+      <header class="game-header">
+        <h1>Echoes of the Last Light</h1>
+        <button
+          type="button"
+          id="header-restart"
+          class="header-restart"
+          aria-label="Start a new game"
+        >New game</button>
+        <div id="resume-host" class="resume-host" aria-live="polite"></div>
+      </header>
+
+      <main class="game-container">
+        <div id="game-content" class="game-content">
+          <!-- Game content will be rendered here -->
+        </div>
+      </main>
+
+      <footer id="stats-bar" class="stats-bar" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">Morality</span>
+          <span class="stat-value" id="stat-morality">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Knowledge</span>
+          <span class="stat-value" id="stat-knowledge">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Health</span>
+          <span class="stat-value" id="stat-health">100</span>
+        </div>
+      </footer>
+    </div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>
