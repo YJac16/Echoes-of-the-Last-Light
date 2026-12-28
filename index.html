@@ -3,18 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Echoes of the Last Light - A mobile-first choice story game">
+  <meta name="description" content="Echoes of the Last Light — A choice-driven dark fantasy story by Āthariq Games.">
   <meta name="theme-color" content="#0a0a0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Echoes of the Last Light</title>
+  <title>Echoes of the Last Light — Āthariq Games</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body>
+  <nav class="athariq-bar" aria-label="Āthariq Games navigation">
+    <a href="/" class="athariq-bar__back">← Athariq</a>
+    <span class="athariq-bar__title">Echoes of the Last Light</span>
+    <button type="button" id="athariq-mute-btn" class="athariq-bar__mute" aria-pressed="false" aria-label="Mute audio">🔊 Audio</button>
+  </nav>
+
   <div id="app">
     <section id="title-screen" class="title-screen" aria-label="Title screen">
       <div class="title-screen__backdrop" aria-hidden="true"></div>
@@ -70,6 +77,18 @@
       </footer>
     </div>
   </div>
+
+  <div id="overwrite-modal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="overwrite-title" hidden>
+    <div class="confirm-modal__card">
+      <h2 id="overwrite-title" class="confirm-modal__title">Start a new journey?</h2>
+      <p class="confirm-modal__text">You have saved progress in Echoes of the Last Light. Starting fresh will replace your current save.</p>
+      <div class="confirm-modal__actions">
+        <button type="button" id="overwrite-cancel" class="title-btn title-btn--secondary">Keep Save</button>
+        <button type="button" id="overwrite-confirm" class="title-btn title-btn--primary">Start Fresh</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

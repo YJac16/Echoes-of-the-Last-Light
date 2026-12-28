@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './',
+  base: '/play/echoes/',
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
@@ -16,4 +16,3 @@ export default defineConfig({
     open: true
   }
 });
-
