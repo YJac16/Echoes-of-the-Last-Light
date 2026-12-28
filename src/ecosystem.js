@@ -7,13 +7,15 @@ import { isMuted, toggleMute, onAudioPrefsChange } from './audio.js';
 const SAVE_KEY = 'echoesGameState';
 const HUB_GAME_URL = 'https://www.athariqgames.com/play/echoes/';
 
-export const WATERMARKED_SLOTS = new Set([
-  'start.jpg',
-  'forest.jpg',
-  'shade.jpg',
-  'village.jpg',
-  'crossroads.jpg',
-  'scholar.jpg',
+// Scene art slots (filled with the v2 replacement art). Kept so each scene container
+// still carries data-asset-slot="<scene>" for styling hooks such as the village crop.
+export const SCENE_ART_SLOTS = new Set([
+  'start',
+  'forest',
+  'shade',
+  'village',
+  'crossroads',
+  'scholar',
 ]);
 
 export function assetUrl(path) {
@@ -27,7 +29,8 @@ export function assetUrl(path) {
 export function getAssetSlotName(path) {
   if (!path) return '';
   const file = path.split('/').pop() || '';
-  return WATERMARKED_SLOTS.has(file) ? file : '';
+  const scene = file.replace(/\.(webp|jpe?g|png)$/i, '');
+  return SCENE_ART_SLOTS.has(scene) ? scene : '';
 }
 
 function toBase64Url(str) {

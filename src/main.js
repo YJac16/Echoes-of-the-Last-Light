@@ -34,7 +34,7 @@ let choiceLocked = false;
 let screen = 'title'; // 'title' | 'playing'
 
 function init() {
-  document.documentElement.style.setProperty('--title-backdrop-url', `url('${assetUrl('/start.jpg')}')`);
+  document.documentElement.style.setProperty('--title-backdrop-url', `url('${assetUrl('/start.webp')}')`);
   const imported = importSaveFromHash();
   bindPersistenceLifecycle();
   bindAudioGestureUnlock();

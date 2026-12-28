@@ -89,7 +89,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    var(--title-backdrop-url, url('/play/echoes/start.jpg')) center center / cover no-repeat;
+    var(--title-backdrop-url, url('/play/echoes/start.webp')) center center / cover no-repeat;
   transform: scale(1.06);
   animation: title-kenburns 18s ease-in-out infinite alternate;
 }
@@ -388,6 +388,11 @@ body {
 
 .ending-image {
   max-height: none;
+}
+
+/* Village scene (v2 art): bias the crop downward so the fire and gathered villagers stay in frame */
+.scene-image-container[data-asset-slot="village"] .scene-image {
+  object-position: 50% 65%;
 }
 
 .story-panel {
