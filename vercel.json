@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/play/echoes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/play/echoes/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/play/echoes/:path*",
+      "destination": "/:path*"
+    }
+  ]
+}
