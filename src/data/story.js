@@ -2,7 +2,7 @@
 export const storyNodes = {
   start: {
     id: "start",
-    image: "/start.jpg",
+    image: "/start.webp",
     text: "You awaken at the edge of a forgotten land, the last light of day fading behind ancient mountains. A mysterious voice whispers in your mind: 'The balance hangs by a thread. Your choices will echo through eternity.'",
     choices: [
       {
@@ -28,7 +28,7 @@ export const storyNodes = {
 
   forest: {
     id: "forest",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "The forest swallows you in shadow. Twisted trees creak in an unnatural wind. You sense something watching from the darkness. A faint glow catches your eye—an ancient artifact half-buried in roots.",
     choices: [
       {
@@ -53,7 +53,7 @@ export const storyNodes = {
 
   village_approach: {
     id: "village_approach",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "The village lies ahead, smoke rising from chimneys. But something is wrong—the streets are empty, and an ominous silence hangs in the air. A figure emerges from a doorway, their face hidden in shadow.",
     choices: [
       {
@@ -76,7 +76,7 @@ export const storyNodes = {
 
   village_meeting: {
     id: "village_meeting",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "The figure reveals themselves as an elder. 'Darkness approaches,' they warn. 'The village is cursed. Only the ancient relic can break the spell, but it lies in the forbidden forest. Will you help us?'",
     choices: [
       {
@@ -100,7 +100,7 @@ export const storyNodes = {
 
   village_quest: {
     id: "village_quest",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "The elder gives you a map and a blessing. 'The relic lies in the heart of the forest, guarded by ancient spirits. Be pure of heart, and they will allow you to pass.'",
     choices: [
       {
@@ -118,7 +118,7 @@ export const storyNodes = {
 
   forest_relic: {
     id: "forest_relic",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "Deep in the forest, you find a clearing bathed in ethereal light. The relic floats above an ancient pedestal, pulsing with power. A voice echoes: 'Take it, and gain immeasurable power. But know this—power comes at a price.'",
     choices: [
       {
@@ -163,7 +163,7 @@ export const storyNodes = {
 
   relic_refused: {
     id: "relic_refused",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "You step back from the relic. The voice grows angry: 'Fool! Without this power, darkness will consume all!' But you sense this is a test. The true power lies not in the artifact, but in your choices.",
     choices: [
       {
@@ -181,7 +181,7 @@ export const storyNodes = {
 
   village_saved: {
     id: "village_saved",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "You return to the village with the relic. As you approach, the curse lifts. Light returns, and the villagers emerge from their homes, grateful. The elder smiles: 'You have restored the balance.'",
     choices: [
       {
@@ -207,7 +207,7 @@ export const storyNodes = {
 
   alternative_path: {
     id: "alternative_path",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "You realize the relic isn't the answer. Instead, you gather the villagers and work together to break the curse through unity and sacrifice. The darkness recedes, not by power, but by the strength of community.",
     choices: [
       {
@@ -241,7 +241,7 @@ export const storyNodes = {
 
   ruins: {
     id: "ruins",
-    image: "/start.jpg",
+    image: "/start.webp",
     text: "The ruins hold ancient secrets. Carvings on the walls tell of a great war between light and darkness, and of a chosen one who would restore balance. You find a journal—the last words of a previous seeker.",
     choices: [
       {
@@ -264,7 +264,7 @@ export const storyNodes = {
 
   journal_read: {
     id: "journal_read",
-    image: "/start.jpg",
+    image: "/start.webp",
     text: "The journal reveals the truth: the relic is a test. True power comes not from artifacts, but from the balance of knowledge, morality, and the courage to make the right choice even when it's difficult.",
     choices: [
       {
@@ -282,7 +282,7 @@ export const storyNodes = {
 
   ruins_search: {
     id: "ruins_search",
-    image: "/start.jpg",
+    image: "/start.webp",
     text: "You search through the ruins and find fragments of ancient artifacts. While not the relic itself, these pieces hold knowledge about the land's history and the nature of the curse.",
     choices: [
       {
@@ -300,7 +300,7 @@ export const storyNodes = {
 
   forest_deep: {
     id: "forest_deep",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "The forest grows darker and more twisted. Shadows move between the trees. Your health wanes as the darkness seeps into your soul. You must find a way out or risk being consumed.",
     choices: [
       {
@@ -323,7 +323,7 @@ export const storyNodes = {
 
   forest_escape: {
     id: "forest_escape",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "You break free from the forest's grip, but you're weakened. The experience has taught you about the darkness that threatens this land. You must find a way to restore balance.",
     choices: [
       {
@@ -341,7 +341,7 @@ export const storyNodes = {
 
   rest: {
     id: "rest",
-    image: "/start.jpg",
+    image: "/start.webp",
     text: "You find a safe place to rest. As you recover, you reflect on your journey. The path ahead is clear: you must help the village and find the true way to restore balance.",
     choices: [
       {
@@ -354,7 +354,7 @@ export const storyNodes = {
 
   village_sneak: {
     id: "village_sneak",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "You sneak through the village, avoiding detection. You overhear conversations about the curse and the relic. But your stealth has cost you the trust of the villagers.",
     choices: [
       {
@@ -372,7 +372,7 @@ export const storyNodes = {
 
   village_discovered: {
     id: "village_discovered",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "You're discovered! The villagers are hostile, seeing you as a threat. You must either earn their trust or leave. The curse grows stronger as time passes.",
     choices: [
       {
@@ -390,7 +390,7 @@ export const storyNodes = {
 
   village_refused: {
     id: "village_refused",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "The elder's face falls. 'I see. You seek only personal gain. Very well, but know that darkness spares no one.' The village turns away from you, and you're left to face the coming darkness alone.",
     choices: [
       {
@@ -408,7 +408,7 @@ export const storyNodes = {
 
   village_abandoned: {
     id: "village_abandoned",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "You abandon the village to its fate. As you walk away, you hear screams and see darkness consume the settlement. Your choice has sealed their doom, and yours as well.",
     choices: [
       {
@@ -421,7 +421,7 @@ export const storyNodes = {
 
   village_no_relic: {
     id: "village_no_relic",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "You return without the relic. The villagers are disappointed but not angry. 'Perhaps there is another way,' the elder says. But time is running out, and the curse grows stronger.",
     choices: [
       {
@@ -452,7 +452,7 @@ export const storyNodes = {
 
   curse_origin: {
     id: "curse_origin",
-    image: "/village.jpg",
+    image: "/village.webp",
     text: "The elder explains: 'Long ago, a seeker like you took the relic for selfish gain. The darkness that followed consumed them and spread to our village. Only a pure heart can break the cycle.'",
     choices: [
       {
@@ -470,7 +470,7 @@ export const storyNodes = {
 
   forest_help: {
     id: "forest_help",
-    image: "/forest.jpg",
+    image: "/forest.webp",
     text: "Your call echoes through the forest. A light appears—the spirits of the forest have heard your plea. They guide you to safety and reveal the path to the relic, but warn: 'Use it wisely, or suffer the same fate as those before you.'",
     choices: [
       {

@@ -10,6 +10,14 @@ import {
   saveGameState,
   bindPersistenceLifecycle
 } from './game.js';
+import { bindAudioGestureUnlock, playChoiceSfx, unlockAudio } from './audio.js';
+import {
+  assetUrl,
+  getAssetSlotName,
+  importSaveFromHash,
+  maybeRenderHandoffBanner,
+  bindSharedBar
+} from './ecosystem.js';
 
 const app = document.getElementById('app');
 const titleScreen = document.getElementById('title-screen');
@@ -18,29 +26,78 @@ const gameContent = document.getElementById('game-content');
 const btnBegin = document.getElementById('btn-begin');
 const btnContinue = document.getElementById('btn-continue');
 const resumeHost = document.getElementById('resume-host');
+const overwriteModal = document.getElementById('overwrite-modal');
+const overwriteCancel = document.getElementById('overwrite-cancel');
+const overwriteConfirm = document.getElementById('overwrite-confirm');
 
 let choiceLocked = false;
 let screen = 'title'; // 'title' | 'playing'
 
 function init() {
+  document.documentElement.style.setProperty('--title-backdrop-url', `url('${assetUrl('/start.webp')}')`);
+  const imported = importSaveFromHash();
   bindPersistenceLifecycle();
+  bindAudioGestureUnlock();
+  bindSharedBar();
+  maybeRenderHandoffBanner();
   preventPullToRefresh();
   bindTitleActions();
+  bindOverwriteModal();
   bindRestartControl();
 
   // Restore save into memory, but always land on the title screen first
   loadGameState();
   showTitleScreen();
+  if (imported) {
+    showResumeHint('Save imported to Athariq Games');
+  }
+}
+
+function openOverwriteModal() {
+  if (!overwriteModal) return;
+  overwriteModal.hidden = false;
+  overwriteCancel?.focus();
+}
+
+function closeOverwriteModal() {
+  if (!overwriteModal) return;
+  overwriteModal.hidden = true;
+}
+
+function bindOverwriteModal() {
+  overwriteCancel?.addEventListener('click', closeOverwriteModal);
+  overwriteConfirm?.addEventListener('click', () => {
+    closeOverwriteModal();
+    unlockAudio();
+    playChoiceSfx();
+    resetGameState();
+    enterGame({ resumed: false });
+  });
+  overwriteModal?.addEventListener('click', (e) => {
+    if (e.target === overwriteModal) closeOverwriteModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overwriteModal && !overwriteModal.hidden) {
+      closeOverwriteModal();
+    }
+  });
 }
 
 function bindTitleActions() {
   btnBegin?.addEventListener('click', () => {
-    // Starting fresh from title always discards in-progress save
+    unlockAudio();
+    if (hasSavedProgress()) {
+      openOverwriteModal();
+      return;
+    }
+    playChoiceSfx();
     resetGameState();
     enterGame({ resumed: false });
   });
 
   btnContinue?.addEventListener('click', () => {
+    unlockAudio();
+    playChoiceSfx();
     enterGame({ resumed: true });
   });
 }
@@ -70,7 +127,6 @@ function showTitleScreen() {
     btnBegin.textContent = canContinue ? 'New Journey' : 'Begin Journey';
   }
 
-  // Replay entrance motion
   titleScreen.classList.remove('title-screen--ready');
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -90,7 +146,7 @@ function enterGame({ resumed }) {
   renderScene();
 
   if (resumed) {
-    showResumeHint();
+    showResumeHint('Progress restored');
   }
 }
 
@@ -119,6 +175,7 @@ function requestNewGame(btn) {
     btn.dataset.confirming = '0';
     btn.textContent = 'New game';
     btn.classList.remove('header-restart--confirm');
+    playChoiceSfx();
     resetGameState();
     resumeHost.replaceChildren();
     choiceLocked = false;
@@ -176,14 +233,15 @@ function preventPullToRefresh() {
   );
 }
 
-function showResumeHint() {
+function showResumeHint(message = 'Progress restored') {
+  if (!resumeHost) return;
   resumeHost.replaceChildren();
 
   const hint = document.createElement('div');
   hint.id = 'resume-hint';
   hint.className = 'resume-hint';
   hint.setAttribute('role', 'status');
-  hint.textContent = 'Progress restored';
+  hint.textContent = message;
   resumeHost.appendChild(hint);
 
   setTimeout(() => {
@@ -211,10 +269,14 @@ function renderNode(node) {
     btn.disabled = true;
   });
 
+  const imgSrc = assetUrl(node.image);
+  const slot = getAssetSlotName(node.image);
+  const slotAttr = slot ? ` data-asset-slot="${slot}"` : '';
+
   setTimeout(() => {
     gameContent.innerHTML = `
-      <div class="scene-image-container">
-        <img src="${node.image}" alt="Scene" class="scene-image" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'400\\'%3E%3Crect fill=\\'%231a1a2e\\' width=\\'800\\' height=\\'400\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' fill=\\'%23fff\\' font-size=\\'24\\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
+      <div class="scene-image-container"${slotAttr}>
+        <img src="${imgSrc}" alt="Scene" class="scene-image" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'400\'%3E%3Crect fill=\'%231a1a2e\' width=\'800\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'24\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
       </div>
       <div class="story-panel">
         <div class="story-text">
@@ -252,6 +314,7 @@ function handleChoice(node, index, button) {
   if (choiceLocked) return;
   choiceLocked = true;
 
+  playChoiceSfx();
   button.classList.add('choice-button--pressed');
   gameContent.querySelectorAll('.choice-button').forEach((btn) => {
     btn.disabled = true;
@@ -274,11 +337,13 @@ function renderEnding() {
     btn.disabled = true;
   });
 
+  const imgSrc = assetUrl(ending.image);
+
   setTimeout(() => {
     gameContent.innerHTML = `
       <div class="ending-container">
         <div class="scene-image-container">
-          <img src="${ending.image}" alt="Ending" class="scene-image ending-image" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'400\\'%3E%3Crect fill=\\'%231a1a2e\\' width=\\'800\\' height=\\'400\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' fill=\\'%23fff\\' font-size=\\'24\\'%3EEnding%3C/text%3E%3C/svg%3E'">
+          <img src="${imgSrc}" alt="Ending" class="scene-image ending-image" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'400\'%3E%3Crect fill=\'%231a1a2e\' width=\'800\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'24\'%3EEnding%3C/text%3E%3C/svg%3E'">
         </div>
         <div class="ending-title ending-${ending.type}">
           ${ending.title}
@@ -296,6 +361,7 @@ function renderEnding() {
     restartBtn.addEventListener('click', () => {
       if (choiceLocked) return;
       choiceLocked = true;
+      playChoiceSfx();
       resetGameState();
       showTitleScreen();
     });
