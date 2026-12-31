@@ -1,0 +1,96 @@
+{
+  "comic": "echoes-uf",
+  "title": "Echoes of the Last Light: An Uncertain Future",
+  "width": 640,
+  "background": "#07080d",
+  "panels": [
+    {
+      "id": "UF1",
+      "image": "../clean-panels/UF1.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "You are still here.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UF2",
+      "image": "../clean-panels/UF2.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "The true path remains unclear.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UF3",
+      "image": "../clean-panels/UF3.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Darkness still looms.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UF4",
+      "image": "../clean-panels/UF4.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": []
+    },
+    {
+      "id": "UF5",
+      "image": "../clean-panels/UF5.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": [
+        {
+          "text": "Perhaps another will find the way.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UF6",
+      "image": "../clean-panels/UF6.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "comic": "echoes-opening",
+  "title": "Echoes of the Last Light: The Last Light",
+  "width": 640,
+  "background": "#07080d",
+  "panels": [
+    {
+      "id": "OP1",
+      "image": "../clean-panels/OP1.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Nothing stirs but the wind.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.32,
+            0.16
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OP2",
+      "image": "../clean-panels/OP2.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "Beyond these stones, the unknown.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.66,
+            0.1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OP3",
+      "image": "../clean-panels/OP3.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "OP4",
+      "image": "../clean-panels/OP4.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "medium",
+      "items": []
+    },
+    {
+      "id": "OP5",
+      "image": "../clean-panels/OP5.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "The balance hangs by a thread.",
+          "type": "whisper",
+          "max_width": 0.44,
+          "pos": [
+            0.45,
+            0.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OP6",
+      "image": "../clean-panels/OP6.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": [
+        {
+          "text": "Your choices will echo through eternity.",
+          "type": "whisper",
+          "max_width": 0.52,
+          "pos": [
+            0.5,
+            0.23
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OP7",
+      "image": "../clean-panels/OP7.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "OP8",
+      "image": "../clean-panels/OP8.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "Three ways lie ahead.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.5,
+            0.14
+          ]
+        }
+      ]
+    }
+  ]
+}

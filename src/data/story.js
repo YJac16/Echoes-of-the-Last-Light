@@ -142,6 +142,19 @@ export const storyNodes = {
     ]
   },
 
+  relic_found: {
+    id: "relic_found",
+    image: "/relic.jpg",
+    text: "You work the glowing artifact free of the roots. The forest falls silent. This is no stray charm—it is the ancient relic, warm in your hands and already answering you.",
+    choices: [
+      {
+        text: "Listen to the relic",
+        effects: {},
+        next: "relic_choice"
+      }
+    ]
+  },
+
   relic_choice: {
     id: "relic_choice",
     image: "/relic.jpg",
