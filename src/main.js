@@ -48,6 +48,15 @@ let comicSequenceActive = false;
 let pendingEndingComic = false;
 let renderEpoch = 0;
 
+/** Desktop play scrolls the page; leftover offset hid the top nav after some comics. */
+function resetPlayScroll() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  const gameContainer = document.querySelector('.game-container');
+  if (gameContainer) gameContainer.scrollTop = 0;
+}
+
 function init() {
   document.documentElement.style.setProperty('--title-backdrop-url', `url('${assetUrl('/start.webp')}')`);
   const imported = importSaveFromHash();
@@ -131,6 +140,7 @@ function showTitleScreen() {
   abortComicPlayback();
   pendingEndingComic = false;
   comicSequenceActive = false;
+  resetPlayScroll();
   screen = 'title';
   app?.classList.add('is-title');
   app?.classList.remove('is-playing');
@@ -161,6 +171,7 @@ async function enterGame({ resumed }) {
   gameShell.hidden = false;
   choiceLocked = false;
   pendingEndingComic = false;
+  resetPlayScroll();
 
   const playOpening = shouldPlayOpeningComic({ resumed });
   if (playOpening) {
@@ -180,6 +191,7 @@ async function enterGame({ resumed }) {
     } finally {
       comicSequenceActive = false;
       hideComicCover();
+      resetPlayScroll();
     }
   }
 }
@@ -286,6 +298,7 @@ function showResumeHint(message = 'Progress restored') {
 }
 
 function renderScene() {
+  resetPlayScroll();
   updateStatsBar();
   const node = getCurrentNode();
 
@@ -335,6 +348,7 @@ function renderNode(node) {
     setTimeout(() => {
       if (epoch !== renderEpoch) return;
       gameContent.style.opacity = '1';
+      resetPlayScroll();
     }, 50);
   }, 200);
 }
@@ -378,6 +392,7 @@ function handleChoice(node, index, button) {
 }
 
 function drawEnding(ending, epoch) {
+  resetPlayScroll();
   gameContent.style.opacity = '0';
   gameContent.querySelectorAll('button').forEach((btn) => {
     btn.disabled = true;
@@ -418,6 +433,7 @@ function drawEnding(ending, epoch) {
     setTimeout(() => {
       if (epoch !== renderEpoch) return;
       gameContent.style.opacity = '1';
+      resetPlayScroll();
     }, 50);
   }, 200);
 }
@@ -445,12 +461,14 @@ async function renderEnding() {
       });
     } finally {
       comicSequenceActive = false;
+      resetPlayScroll();
     }
     if (epoch !== renderEpoch) return;
     if (!endingDrawn) {
       hideComicCover();
       drawEnding(ending, epoch);
     }
+    resetPlayScroll();
     return;
   }
 
