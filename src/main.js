@@ -18,6 +18,18 @@ import {
   maybeRenderHandoffBanner,
   bindSharedBar
 } from './ecosystem.js';
+import {
+  OPENING_COMIC_ID,
+  resolveEndingComicId,
+  shouldPlayOpeningComic
+} from './comic-map.js';
+import {
+  abortComicPlayback,
+  hideComicCover,
+  isComicOpen,
+  playComic,
+  showComicCover
+} from './comics.js';
 
 const app = document.getElementById('app');
 const titleScreen = document.getElementById('title-screen');
@@ -32,6 +44,18 @@ const overwriteConfirm = document.getElementById('overwrite-confirm');
 
 let choiceLocked = false;
 let screen = 'title'; // 'title' | 'playing'
+let comicSequenceActive = false;
+let pendingEndingComic = false;
+let renderEpoch = 0;
+
+/** Desktop play scrolls the page; leftover offset hid the top nav after some comics. */
+function resetPlayScroll() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  const gameContainer = document.querySelector('.game-container');
+  if (gameContainer) gameContainer.scrollTop = 0;
+}
 
 function init() {
   document.documentElement.style.setProperty('--title-backdrop-url', `url('${assetUrl('/start.webp')}')`);
@@ -113,6 +137,10 @@ function isFreshInMemory() {
 }
 
 function showTitleScreen() {
+  abortComicPlayback();
+  pendingEndingComic = false;
+  comicSequenceActive = false;
+  resetPlayScroll();
   screen = 'title';
   app?.classList.add('is-title');
   app?.classList.remove('is-playing');
@@ -135,18 +163,36 @@ function showTitleScreen() {
   });
 }
 
-function enterGame({ resumed }) {
+async function enterGame({ resumed }) {
   screen = 'playing';
   app?.classList.remove('is-title');
   app?.classList.add('is-playing');
   titleScreen.hidden = true;
   gameShell.hidden = false;
   choiceLocked = false;
+  pendingEndingComic = false;
+  resetPlayScroll();
+
+  const playOpening = shouldPlayOpeningComic({ resumed });
+  if (playOpening) {
+    showComicCover();
+  }
 
   renderScene();
 
   if (resumed) {
     showResumeHint('Progress restored');
+  }
+
+  if (playOpening) {
+    comicSequenceActive = true;
+    try {
+      await playComic(OPENING_COMIC_ID);
+    } finally {
+      comicSequenceActive = false;
+      hideComicCover();
+      resetPlayScroll();
+    }
   }
 }
 
@@ -215,6 +261,7 @@ function preventPullToRefresh() {
     (e) => {
       if (e.touches.length !== 1) return;
       if (e.target.closest('button, a, input, textarea, select')) return;
+      if (isComicOpen() || e.target.closest('#comic-overlay')) return;
       if (screen !== 'playing') return;
 
       const scrollRoot = document.querySelector('.game-container');
@@ -251,6 +298,7 @@ function showResumeHint(message = 'Progress restored') {
 }
 
 function renderScene() {
+  resetPlayScroll();
   updateStatsBar();
   const node = getCurrentNode();
 
@@ -263,6 +311,7 @@ function renderScene() {
 }
 
 function renderNode(node) {
+  const epoch = ++renderEpoch;
   gameContent.style.opacity = '0';
 
   gameContent.querySelectorAll('button').forEach((btn) => {
@@ -274,6 +323,7 @@ function renderNode(node) {
   const slotAttr = slot ? ` data-asset-slot="${slot}"` : '';
 
   setTimeout(() => {
+    if (epoch !== renderEpoch) return;
     gameContent.innerHTML = `
       <div class="scene-image-container"${slotAttr}>
         <img src="${imgSrc}" alt="Scene" class="scene-image" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'400\'%3E%3Crect fill=\'%231a1a2e\' width=\'800\' height=\'400\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'24\'%3E${encodeURIComponent(node.id)}%3C/text%3E%3C/svg%3E'">
@@ -296,7 +346,9 @@ function renderNode(node) {
     choiceLocked = false;
 
     setTimeout(() => {
+      if (epoch !== renderEpoch) return;
       gameContent.style.opacity = '1';
+      resetPlayScroll();
     }, 50);
   }, 200);
 }
@@ -310,8 +362,12 @@ function attachChoiceListeners(node) {
   });
 }
 
+function reachedEndingNode() {
+  return isEndingNode(gameState.currentNode) || gameState.currentNode === 'ending_evaluation';
+}
+
 function handleChoice(node, index, button) {
-  if (choiceLocked) return;
+  if (choiceLocked || comicSequenceActive || isComicOpen()) return;
   choiceLocked = true;
 
   playChoiceSfx();
@@ -323,15 +379,20 @@ function handleChoice(node, index, button) {
   const choice = node.choices[index];
   makeChoice(choice);
 
+  if (reachedEndingNode()) {
+    pendingEndingComic = true;
+    if (resolveEndingComicId(determineEnding())) {
+      showComicCover();
+    }
+  }
+
   setTimeout(() => {
     renderScene();
   }, 180);
 }
 
-function renderEnding() {
-  const ending = determineEnding();
-  saveGameState();
-
+function drawEnding(ending, epoch) {
+  resetPlayScroll();
   gameContent.style.opacity = '0';
   gameContent.querySelectorAll('button').forEach((btn) => {
     btn.disabled = true;
@@ -340,6 +401,7 @@ function renderEnding() {
   const imgSrc = assetUrl(ending.image);
 
   setTimeout(() => {
+    if (epoch !== renderEpoch) return;
     gameContent.innerHTML = `
       <div class="ending-container">
         <div class="scene-image-container">
@@ -369,9 +431,49 @@ function renderEnding() {
     choiceLocked = false;
 
     setTimeout(() => {
+      if (epoch !== renderEpoch) return;
       gameContent.style.opacity = '1';
+      resetPlayScroll();
     }, 50);
   }, 200);
+}
+
+async function renderEnding() {
+  const epoch = ++renderEpoch;
+  const ending = determineEnding();
+  saveGameState();
+
+  const shouldPlayComic = pendingEndingComic;
+  pendingEndingComic = false;
+  const comicId = shouldPlayComic ? resolveEndingComicId(ending) : null;
+
+  if (comicId) {
+    comicSequenceActive = true;
+    showComicCover();
+    let endingDrawn = false;
+    try {
+      await playComic(comicId, {
+        beforeClose: () => {
+          if (epoch !== renderEpoch) return;
+          drawEnding(ending, epoch);
+          endingDrawn = true;
+        }
+      });
+    } finally {
+      comicSequenceActive = false;
+      resetPlayScroll();
+    }
+    if (epoch !== renderEpoch) return;
+    if (!endingDrawn) {
+      hideComicCover();
+      drawEnding(ending, epoch);
+    }
+    resetPlayScroll();
+    return;
+  }
+
+  hideComicCover();
+  drawEnding(ending, epoch);
 }
 
 if (document.readyState === 'loading') {

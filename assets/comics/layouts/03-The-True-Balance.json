@@ -1,0 +1,104 @@
+{
+  "comic": "echoes-tb",
+  "title": "Echoes of the Last Light: The True Balance",
+  "width": 640,
+  "background": "#07080d",
+  "panels": [
+    {
+      "id": "TB1",
+      "image": "../clean-panels/TB1.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "You refused easy power.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TB2",
+      "image": "../clean-panels/TB2.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "TB3",
+      "image": "../clean-panels/TB3.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Light returns to the land.",
+          "type": "caption",
+          "max_width": 0.4,
+          "pos": [
+            0.22,
+            0.12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TB4",
+      "image": "../clean-panels/TB4.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "The village thrives.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TB5",
+      "image": "../clean-panels/TB5.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Hope will echo through eternity.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.88
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TB6",
+      "image": "../clean-panels/TB6.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "TB7",
+      "image": "../clean-panels/TB7.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    }
+  ]
+}

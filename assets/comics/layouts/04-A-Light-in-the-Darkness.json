@@ -1,0 +1,96 @@
+{
+  "comic": "echoes-ld",
+  "title": "Echoes of the Last Light: A Light in the Darkness",
+  "width": 640,
+  "background": "#07080d",
+  "panels": [
+    {
+      "id": "LD1",
+      "image": "../clean-panels/LD1.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Not every step was sure.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LD2",
+      "image": "../clean-panels/LD2.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "LD3",
+      "image": "../clean-panels/LD3.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Your choices made a difference.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LD4",
+      "image": "../clean-panels/LD4.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": [
+        {
+          "text": "Hope returns.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LD5",
+      "image": "../clean-panels/LD5.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "This light will guide others.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LD6",
+      "image": "../clean-panels/LD6.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": []
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "comic": "echoes-pd",
+  "title": "Echoes of the Last Light: The Path of Darkness",
+  "width": 640,
+  "background": "#07080d",
+  "panels": [
+    {
+      "id": "PD1",
+      "image": "../clean-panels/PD1.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "Darkness takes hold.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PD2",
+      "image": "../clean-panels/PD2.png",
+      "width": 0.88,
+      "offset": 0.12,
+      "gap_after": "short",
+      "items": []
+    },
+    {
+      "id": "PD3",
+      "image": "../clean-panels/PD3.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "medium",
+      "items": [
+        {
+          "text": "The shadow spreads.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PD4",
+      "image": "../clean-panels/PD4.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": [
+        {
+          "text": "You became what you fought.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.69,
+            0.09
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PD5",
+      "image": "../clean-panels/PD5.png",
+      "width": 0.88,
+      "offset": 0.0,
+      "gap_after": "long",
+      "items": []
+    },
+    {
+      "id": "PD6",
+      "image": "../clean-panels/PD6.png",
+      "width": 1.0,
+      "offset": 0.0,
+      "gap_after": "short",
+      "items": [
+        {
+          "text": "Light becomes a distant memory.",
+          "type": "caption",
+          "max_width": 0.55,
+          "pos": [
+            0.31,
+            0.86
+          ]
+        }
+      ]
+    }
+  ]
+}
